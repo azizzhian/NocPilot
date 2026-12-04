@@ -6,7 +6,7 @@ import DateRangePicker from '@/components/ui/DateRangePicker.vue'
 import { generateReportApi, type ReportSection } from '@/services/api'
 import { copyToClipboard } from '@/lib/copy'
 import { todayInput } from '@/lib/date-input'
-import { FileText, Copy } from 'lucide-vue-next'
+import { IconFileText as FileText, IconCopy as Copy } from '@tabler/icons-vue'
 
 const props = withDefaults(
   defineProps<{

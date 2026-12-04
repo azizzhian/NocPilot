@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { ComplaintHistoryItem, ComplaintHistorySummary } from '@/services/api'
-import { AlertTriangle, Check, ChevronRight, Clock, X } from 'lucide-vue-next'
+import {
+  IconAlertTriangle as AlertTriangle,
+  IconCheck as Check,
+  IconChevronRight as ChevronRight,
+  IconClock as Clock,
+  IconX as X,
+} from '@tabler/icons-vue'
 import { formatDuration } from '@/lib/utils'
 
 const props = withDefaults(

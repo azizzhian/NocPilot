@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { watch, onUnmounted } from 'vue'
 import { cn } from '@/lib/utils'
-import { X } from 'lucide-vue-next'
+import { IconX as X } from '@tabler/icons-vue'
 
 const props = defineProps<{
   open: boolean

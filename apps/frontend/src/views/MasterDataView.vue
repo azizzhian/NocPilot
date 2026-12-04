@@ -6,7 +6,7 @@ import Card from '@/components/ui/Card.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { masterDataApi } from '@/services/api'
 import { formatNumber } from '@/lib/utils'
-import { Database } from 'lucide-vue-next'
+import { IconDatabase as Database } from '@tabler/icons-vue'
 
 const loading = ref(true)
 const summary = ref<{ key: string; label: string; count: number }[]>([])

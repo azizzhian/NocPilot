@@ -341,6 +341,14 @@ class DashboardController extends Controller
             'noc_updates_open' => $this->countOpensInRange(DailyNocUpdate::class, $fromDate, $toDate, $userId, $odcName),
             'noc_updates_open_all' => $this->countOpensUpTo(DailyNocUpdate::class, $toDate, $userId, $odcName),
             'noc_updates_clear' => $this->countClearsInRange(DailyNocUpdate::class, $from, $to, $userId, $odcName),
+            'gamas' => DailyGamas::query()
+                ->whereBetween('report_date', [$fromDate, $toDate])
+                ->when($odcName, fn ($q) => $q->where('odc_name', $odcName))
+                ->when($userId, fn ($q) => $q->where('created_by', $userId))
+                ->count(),
+            'gamas_open' => $this->countOpensInRange(DailyGamas::class, $fromDate, $toDate, $userId, $odcName),
+            'gamas_open_all' => $this->countOpensUpTo(DailyGamas::class, $toDate, $userId, $odcName),
+            'gamas_clear' => $this->countClearsInRange(DailyGamas::class, $from, $to, $userId, $odcName),
         ];
     }
 
@@ -444,6 +452,7 @@ class DashboardController extends Controller
             ? collect()
             : $this->groupInputs(DailyCctvSetup::class, $fromDate, $toDate);
         $nocClears = $this->groupClears(DailyNocUpdate::class, $fromDate, $toDate, $odcName);
+        $gamasClears = $this->groupClears(DailyGamas::class, $fromDate, $toDate, $odcName);
 
         $activationOpens = $odcName
             ? collect()
@@ -454,6 +463,7 @@ class DashboardController extends Controller
             ? collect()
             : $this->groupOpens(DailyCctvSetup::class, $fromDate, $toDate);
         $nocOpens = $this->groupOpens(DailyNocUpdate::class, $fromDate, $toDate, $odcName);
+        $gamasOpens = $this->groupOpens(DailyGamas::class, $fromDate, $toDate, $odcName);
 
         $ticketClears = ReportTicket::query()
             ->select('cleared_by', DB::raw('COUNT(*) as total'))
@@ -471,10 +481,14 @@ class DashboardController extends Controller
             ->get()
             ->keyBy('cleared_by');
 
+        // Poin open tiket diberikan ke pembuat (created_by) dan tetap dihitung meski tiket sudah di-Clear.
         $ticketOpens = ReportTicket::query()
             ->select('created_by', DB::raw('COUNT(*) as total'))
             ->whereNotNull('created_by')
-            ->where('status', 'On-Progress')
+            ->where(function ($q) {
+                $q->whereNull('status')
+                    ->orWhere('status', '!=', TicketStatus::CANCELLED);
+            })
             ->where(function ($q) use ($from, $to, $fromDate, $toDate) {
                 $q->whereBetween('opened_at', [$fromDate, $toDate])
                     ->orWhere(function ($q2) use ($from, $to) {
@@ -492,11 +506,12 @@ class DashboardController extends Controller
             : $this->groupInputs(DailyActivation::class, $fromDate, $toDate);
         $complaintInputs = $this->groupInputs(DailyComplaint::class, $fromDate, $toDate, $odcName);
         $dismantleInputs = $this->groupDismantleInputs($fromDate, $toDate, $odcName);
+        $gamasInputs = $this->groupInputs(DailyGamas::class, $fromDate, $toDate, $odcName);
 
         $userIds = collect([
-            $activationClears, $complaintClears, $dismantleClears, $ticketClears, $cctvClears, $cctvInputs, $nocClears,
-            $activationInputs, $complaintInputs, $dismantleInputs,
-            $activationOpens, $complaintOpens, $ticketOpens, $dismantleOpens, $cctvOpens, $nocOpens,
+            $activationClears, $complaintClears, $dismantleClears, $ticketClears, $cctvClears, $cctvInputs, $nocClears, $gamasClears,
+            $activationInputs, $complaintInputs, $dismantleInputs, $gamasInputs,
+            $activationOpens, $complaintOpens, $ticketOpens, $dismantleOpens, $cctvOpens, $nocOpens, $gamasOpens,
         ])
             ->flatMap(fn ($rows) => $rows->keys())
             ->unique()
@@ -516,14 +531,17 @@ class DashboardController extends Controller
                 $cctvClears,
                 $cctvInputs,
                 $nocClears,
+                $gamasClears,
                 $activationInputs,
                 $complaintInputs,
                 $dismantleInputs,
+                $gamasInputs,
                 $activationOpens,
                 $complaintOpens,
                 $dismantleOpens,
                 $cctvOpens,
                 $nocOpens,
+                $gamasOpens,
                 $periodDays,
             ) {
                 $activationsClear = (int) ($activationClears->get($id)?->total ?? 0);
@@ -538,9 +556,11 @@ class DashboardController extends Controller
                 $cctvClear = (int) ($cctvClears->get($id)?->total ?? 0);
                 $nocClear = (int) ($nocClears->get($id)?->total ?? 0);
                 $nocOpen = (int) ($nocOpens->get($id)?->total ?? 0);
+                $gamasClear = (int) ($gamasClears->get($id)?->total ?? 0);
+                $gamasOpen = (int) ($gamasOpens->get($id)?->total ?? 0);
                 $cctv = max($cctvClear, (int) ($cctvInputs->get($id)?->total ?? 0));
-                $total = $activationsClear + $complaintsClear + $dismantlesClear + $ticketsClear + $cctvClear + $nocClear
-                    + $activationsOpen + $complaintsOpen + $ticketsOpen + $dismantlesOpen + $cctvOpen + $nocOpen;
+                $total = $activationsClear + $complaintsClear + $dismantlesClear + $ticketsClear + $cctvClear + $nocClear + $gamasClear
+                    + $activationsOpen + $complaintsOpen + $ticketsOpen + $dismantlesOpen + $cctvOpen + $nocOpen + $gamasOpen;
 
                 return [
                     'user_id' => (int) $id,
@@ -561,6 +581,9 @@ class DashboardController extends Controller
                     'cctv_clear' => $cctvClear,
                     'noc_updates_open' => $nocOpen,
                     'noc_updates_clear' => $nocClear,
+                    'gamas' => (int) ($gamasInputs->get($id)?->total ?? 0),
+                    'gamas_open' => $gamasOpen,
+                    'gamas_clear' => $gamasClear,
                     'total' => $total,
                     'avg_per_day' => round($total / max(1, $periodDays), 2),
                 ];
@@ -2059,6 +2082,17 @@ class DashboardController extends Controller
                 'icon' => 'noc',
                 'top' => $top('noc_updates_clear', 'noc_updates_open'),
             ],
+            [
+                'key' => 'gamas',
+                'label' => 'Gamas',
+                'value' => (int) ($summary['gamas'] ?? 0),
+                'open' => (int) ($summary['gamas_open_all'] ?? 0),
+                'clear' => (int) ($summary['gamas_clear'] ?? 0),
+                'split_status' => true,
+                'color' => 'danger',
+                'icon' => 'gamas',
+                'top' => $top('gamas_clear', 'gamas_open'),
+            ],
         ];
     }
 
@@ -2085,7 +2119,8 @@ class DashboardController extends Controller
                 'unit' => str_contains($clearField, 'activation') ? 'Aktivasi'
                     : (str_contains($clearField, 'complaint') ? 'Komplain'
                     : (str_contains($clearField, 'ticket') ? 'Ticket'
-                    : (str_contains($clearField, 'cctv') ? 'CCTV' : 'Dismantle'))),
+                    : (str_contains($clearField, 'gamas') ? 'Gamas'
+                    : (str_contains($clearField, 'cctv') ? 'CCTV' : 'Dismantle')))),
             ];
         };
 
@@ -2093,6 +2128,7 @@ class DashboardController extends Controller
             $pick('complaints_clear', 'complaints_open', 'King of Komplain', '👑', 'danger'),
             $pick('activations_clear', 'activations_open', 'Aktivator Terbaik', '⚡', 'success'),
             $pick('tickets_clear', 'tickets_open', 'Ticket Master', '📦', 'info'),
+            $pick('gamas_clear', 'gamas_open', 'Gamas Hero', '🚨', 'danger'),
             $pick('cctv_clear', 'cctv_open', 'CCTV Expert', '📹', 'primary'),
             $pick('dismantles_clear', 'dismantles_open', 'Dismantle Hero', '🛠', 'warning'),
         ]));
@@ -2139,6 +2175,11 @@ class DashboardController extends Controller
                     'name' => 'CCTV',
                     'data' => array_map(fn ($row) => (int) ($row['cctv_clear'] ?? $row['cctv'] ?? 0) + (int) ($row['cctv_open'] ?? 0), $rows),
                     'color' => '#9B59B6',
+                ],
+                [
+                    'name' => 'Gamas',
+                    'data' => array_map(fn ($row) => (int) ($row['gamas_clear'] ?? 0) + (int) ($row['gamas_open'] ?? 0), $rows),
+                    'color' => '#F43F5E',
                 ],
             ],
         ];
@@ -2187,7 +2228,7 @@ class DashboardController extends Controller
         ];
 
         $clearByType = [
-            'categories' => ['Komplain', 'Aktivasi', 'Ticket', 'Dismantle', 'CCTV'],
+            'categories' => ['Komplain', 'Aktivasi', 'Ticket', 'Dismantle', 'CCTV', 'Gamas'],
             'series' => [[
                 'name' => 'Clear + On-Progress',
                 'data' => [
@@ -2196,10 +2237,11 @@ class DashboardController extends Controller
                     (int) ($summary['tickets_clear'] ?? 0) + (int) ($summary['tickets_open'] ?? 0),
                     (int) $summary['dismantles_clear'] + (int) ($summary['dismantles_open'] ?? 0),
                     (int) ($summary['cctv_clear'] ?? 0) + (int) ($summary['cctv_open'] ?? 0),
+                    (int) ($summary['gamas_clear'] ?? 0) + (int) ($summary['gamas_open'] ?? 0),
                 ],
                 'color' => '#4F46E5',
             ]],
-            'colors' => ['#EF4444', '#22C55E', '#3498DB', '#E67E22', '#9B59B6'],
+            'colors' => ['#EF4444', '#22C55E', '#3498DB', '#E67E22', '#9B59B6', '#F43F5E'],
         ];
 
         $contribution = [

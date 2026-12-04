@@ -10,7 +10,6 @@ import {
   odcApi,
   locationApi,
   reportTicketApi,
-  technicianApi,
   type ActivityLogItem,
   type DailyEntryItem,
 } from '@/services/api'
@@ -39,9 +38,6 @@ const blankForm = () => ({
   customer_code: '',
   customer_name: '',
   customer_phone: '',
-  job_type: '',
-  priority: '',
-  visit_schedule: '',
   problem: '',
   action: '',
   status: 'On-Progress',
@@ -49,13 +45,11 @@ const blankForm = () => ({
   closed_at: '',
   notes: '',
   escalation_reason: '',
-  assigned_to: '' as string | number,
 })
 
 const form = ref(blankForm())
 const ticketType = ref<'customer' | 'general'>('customer')
 const existingComplaintId = ref<number | null>(null)
-const technicians = ref<{ id: number; name: string }[]>([])
 const odcs = ref<{ id: number; name: string }[]>([])
 const locations = ref<{ name: string; odc_name: string | null }[]>([])
 const complaintLogs = ref<ActivityLogItem[]>([])
@@ -79,12 +73,10 @@ const escalationSuggestions = [
 
 async function loadOptions() {
   try {
-    const [techRes, odcRes, locRes] = await Promise.all([
-      technicianApi.list(),
+    const [odcRes, locRes] = await Promise.all([
       odcApi.list({ per_page: 200 }),
       locationApi.list({ per_page: 200, status: 'active' }),
     ])
-    technicians.value = techRes.data.data ?? []
     odcs.value = (odcRes.data.data as { id: number; name?: string }[])
       .map((o) => ({ id: o.id, name: String(o.name ?? '') }))
       .filter((o) => o.name)
@@ -92,7 +84,6 @@ async function loadOptions() {
       .map((l) => ({ name: String(l.name ?? ''), odc_name: l.odc?.name ? String(l.odc.name) : null }))
       .filter((l) => l.name)
   } catch {
-    technicians.value = []
     odcs.value = []
     locations.value = []
   }
@@ -131,9 +122,6 @@ watch(
           customer_code: t.customer_code ?? '',
           customer_name: t.customer_name ?? '',
           customer_phone: t.customer_phone ?? '',
-          job_type: t.job_type ?? '',
-          priority: t.priority ?? '',
-          visit_schedule: t.visit_schedule ? t.visit_schedule.slice(0, 16) : '',
           problem: t.problem ?? '',
           action: t.action ?? '',
           status: t.status,
@@ -141,7 +129,6 @@ watch(
           closed_at: t.closed_at ?? '',
           notes: t.notes ?? '',
           escalation_reason: t.escalation_reason ?? '',
-          assigned_to: t.assigned_to ?? '',
         }
       } catch {
         error.value = 'Gagal memuat ticket.'
@@ -204,8 +191,6 @@ async function submit() {
       customer_code: form.value.customer_code || null,
       customer_name: form.value.customer_name,
       customer_phone: form.value.customer_phone || null,
-      assigned_to: form.value.assigned_to === '' ? null : Number(form.value.assigned_to),
-      visit_schedule: form.value.visit_schedule || null,
       opened_at: form.value.opened_at || null,
       closed_at: form.value.closed_at || null,
       escalation_reason: form.value.escalation_reason || null,
@@ -332,31 +317,6 @@ async function submit() {
         </div>
       </div>
 
-      <div>
-        <label class="mb-1.5 block text-sm font-medium">Jenis Pekerjaan Lapangan</label>
-        <Input v-model="form.job_type" placeholder="Contoh: Pengecekan kabel dropcore" />
-      </div>
-      <div>
-        <label class="mb-1.5 block text-sm font-medium">Prioritas</label>
-        <Select v-model="form.priority">
-          <option value="">— Pilih prioritas —</option>
-          <option value="low">Rendah</option>
-          <option value="medium">Sedang</option>
-          <option value="high">Tinggi</option>
-          <option value="critical">Kritis</option>
-        </Select>
-      </div>
-      <div>
-        <label class="mb-1.5 block text-sm font-medium">Teknisi / Tim Lapangan</label>
-        <Select v-model="form.assigned_to">
-          <option value="">— Belum ditugaskan —</option>
-          <option v-for="t in technicians" :key="t.id" :value="t.id">{{ t.name }}</option>
-        </Select>
-      </div>
-      <div>
-        <label class="mb-1.5 block text-sm font-medium">Jadwal Kunjungan</label>
-        <Input v-model="form.visit_schedule" type="datetime-local" />
-      </div>
       <div>
         <label class="mb-1.5 block text-sm font-medium">Status</label>
         <Select v-model="form.status">

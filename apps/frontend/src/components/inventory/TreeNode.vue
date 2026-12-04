@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Router, ChevronRight, ChevronDown } from 'lucide-vue-next'
+import { IconRouter as Router, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown } from '@tabler/icons-vue'
 import { cn } from '@/lib/utils'
 
 export interface TreeNode {

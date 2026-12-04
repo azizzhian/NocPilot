@@ -28,7 +28,15 @@ import { toDateInput, todayInput, formatTimeId } from '@/lib/date-input'
 import { parseActivationText } from '@/lib/parse-activation-text'
 import { cn, complaintClearRemainingSeconds, isComplaintClearTooYoung } from '@/lib/utils'
 import { serverNow } from '@/lib/api'
-import { Pencil, Trash2, Plus, Download, FileText, Clock, Check } from 'lucide-vue-next'
+import {
+  IconPencil as Pencil,
+  IconTrash as Trash2,
+  IconPlus as Plus,
+  IconDownload as Download,
+  IconFileText as FileText,
+  IconClock as Clock,
+  IconCheck as Check,
+} from '@tabler/icons-vue'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -1318,14 +1326,14 @@ onUnmounted(stopPoll)
                   <option v-for="o in lookups.odcs" :key="o.id" :value="o.name">{{ o.name }}</option>
                 </Select>
               </div>
+              <div v-if="activeTab === 'complaint' || activeTab === 'activation'" class="min-w-0 flex-1 sm:flex-none">
+                <label class="mb-1 block text-[11px] text-muted">NOC</label>
+                <Select v-model="filterUser" class="w-full sm:w-40">
+                  <option value="">Semua NOC</option>
+                  <option v-for="t in technicians" :key="t.id" :value="String(t.id)">{{ t.name }}</option>
+                </Select>
+              </div>
               <template v-if="activeTab === 'complaint'">
-                <div class="min-w-0 flex-1 sm:flex-none">
-                  <label class="mb-1 block text-[11px] text-muted">NOC</label>
-                  <Select v-model="filterUser" class="w-full sm:w-40">
-                    <option value="">Semua NOC</option>
-                    <option v-for="t in technicians" :key="t.id" :value="String(t.id)">{{ t.name }}</option>
-                  </Select>
-                </div>
                 <div class="min-w-0 flex-1 sm:flex-none">
                   <label class="mb-1 block text-[11px] text-muted">Shift</label>
                   <Select v-model="filterShift" class="w-full sm:w-28">

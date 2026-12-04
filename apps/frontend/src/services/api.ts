@@ -84,6 +84,9 @@ export interface DashboardStats {
     tickets?: number
     tickets_clear?: number
     noc_updates: number
+    gamas?: number
+    gamas_open?: number
+    gamas_clear?: number
   }
   category_kpis?: Array<{
     key: string
@@ -125,6 +128,9 @@ export interface DashboardStats {
     tickets_clear: number
     cctv?: number
     cctv_clear?: number
+    gamas?: number
+    gamas_open?: number
+    gamas_clear?: number
     total: number
     avg_per_day?: number
     contribution_pct?: number
@@ -1037,7 +1043,7 @@ export const dailyEntryApi = {
     api.get<{ data: DailyEntryItem[]; sla: ComplaintSlaSummary }>('/daily-entry/list/complaints', { params }),
   listNocUpdates: (params: { from: string; to: string; odc_name?: string; mode?: string }) =>
     api.get<{ data: DailyEntryItem[] }>('/daily-entry/list/noc-updates', { params }),
-  listActivations: (params: { from: string; to: string; search?: string; odc_name?: string; mode?: string }) =>
+  listActivations: (params: { from: string; to: string; search?: string; odc_name?: string; mode?: string; user_id?: number }) =>
     api.get<{ data: DailyEntryItem[] }>('/daily-entry/list/activations', { params }),
   listCctvSetups: (params: { from: string; to: string; search?: string; odc_name?: string; mode?: string }) =>
     api.get<{ data: DailyEntryItem[] }>('/daily-entry/list/cctv', { params }),
@@ -1047,7 +1053,7 @@ export const dailyEntryApi = {
     downloadFile('/daily-entry/export/complaints-recap', `komplain-rekap-${params.from}-${params.to}.xlsx`, params),
   exportNocUpdates: (params: { from: string; to: string; odc_name?: string; mode?: string }) =>
     downloadFile('/daily-entry/export/noc-updates', `update-noc-${params.from}-${params.to}.xlsx`, params),
-  exportActivations: (params: { from: string; to: string; odc_name?: string; search?: string; mode?: string }) =>
+  exportActivations: (params: { from: string; to: string; odc_name?: string; search?: string; mode?: string; user_id?: number }) =>
     downloadFile('/daily-entry/export/activations', `aktivasi-${params.from}-${params.to}.xlsx`, params),
 }
 

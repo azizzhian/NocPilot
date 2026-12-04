@@ -6,12 +6,12 @@ import { navigation, type NavItem } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import {
-  ChevronLeft,
-  ChevronRight,
-  Star,
-  Search,
-  Zap,
-} from 'lucide-vue-next'
+  IconChevronLeft as ChevronLeft,
+  IconChevronRight as ChevronRight,
+  IconStar as Star,
+  IconSearch as Search,
+  IconBolt as Zap,
+} from '@tabler/icons-vue'
 import Badge from '@/components/ui/Badge.vue'
 
 const route = useRoute()

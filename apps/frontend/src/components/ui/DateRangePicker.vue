@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { IconCalendar as Calendar, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight } from '@tabler/icons-vue'
 import { cn } from '@/lib/utils'
 import { formatDateId, parseDateInput, todayInput, toDateKey } from '@/lib/date-input'
 

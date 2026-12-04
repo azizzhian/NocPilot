@@ -16,7 +16,14 @@ import { reportTicketApi, odcApi, type ReportTicketItem, type ReportTicketStats 
 import { useAuthStore } from '@/stores/auth'
 import { todayInput, formatTimeId } from '@/lib/date-input'
 import { ticketStatusLabel, ticketStatusVariant } from '@/lib/ticket-status'
-import { Plus, Pencil, Trash2, Download, FileText, Eye } from 'lucide-vue-next'
+import {
+  IconPlus as Plus,
+  IconPencil as Pencil,
+  IconTrash as Trash2,
+  IconDownload as Download,
+  IconFileText as FileText,
+  IconEye as Eye,
+} from '@tabler/icons-vue'
 
 const route = useRoute()
 const router = useRouter()

@@ -11,7 +11,16 @@ import Modal from '@/components/ui/Modal.vue'
 import ComplaintHistoryPanel from '@/components/daily/ComplaintHistoryPanel.vue'
 import { customerApi, odcApi, dailyEntryApi, type Customer, type ComplaintHistoryItem, type ComplaintHistorySummary } from '@/services/api'
 import { formatNumber } from '@/lib/utils'
-import { Download, Upload, Users, UserCheck, UserX, UserMinus, Pencil, Trash2 } from 'lucide-vue-next'
+import {
+  IconDownload as Download,
+  IconUpload as Upload,
+  IconUsers as Users,
+  IconUserCheck as UserCheck,
+  IconUserX as UserX,
+  IconUserMinus as UserMinus,
+  IconPencil as Pencil,
+  IconTrash as Trash2,
+} from '@tabler/icons-vue'
 
 const search = ref('')
 const statusFilter = ref('')

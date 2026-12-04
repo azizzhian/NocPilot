@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { Zap, Eye, EyeOff, User, Lock, RefreshCw } from 'lucide-vue-next'
+import {
+  IconBolt as Zap,
+  IconEye as Eye,
+  IconEyeOff as EyeOff,
+  IconUser as User,
+  IconLock as Lock,
+  IconRefresh as RefreshCw,
+} from '@tabler/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/services/api'
 

@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { roleApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
-import { Shield, Save } from 'lucide-vue-next'
+import { IconShieldLock as Shield, IconDeviceFloppy as Save } from '@tabler/icons-vue'
 
 type RoleRow = { id: number; name: string; label: string; permissions: string[] }
 type PermGroup = { key: string; label: string; permissions: { name: string; label: string }[] }

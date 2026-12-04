@@ -13,7 +13,14 @@ import Modal from '@/components/ui/Modal.vue'
 import SectionReportModal from '@/components/report/SectionReportModal.vue'
 import { dismantleApi, locationApi, type DismantleItem } from '@/services/api'
 import { todayInput, formatTimeId } from '@/lib/date-input'
-import { Plus, Pencil, Trash2, FileText, Upload, Download } from 'lucide-vue-next'
+import {
+  IconPlus as Plus,
+  IconPencil as Pencil,
+  IconTrash as Trash2,
+  IconFileText as FileText,
+  IconUpload as Upload,
+  IconDownload as Download,
+} from '@tabler/icons-vue'
 
 const route = useRoute()
 const search = ref('')

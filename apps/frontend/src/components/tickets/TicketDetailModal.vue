@@ -8,7 +8,13 @@ import { reportTicketApi, type ReportTicketItem } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { formatTimeId } from '@/lib/date-input'
 import { isCloseStatus, ticketStatusLabel, ticketStatusVariant } from '@/lib/ticket-status'
-import { ArrowRight, ClipboardList, Clock, MapPin, User } from 'lucide-vue-next'
+import {
+  IconArrowRight as ArrowRight,
+  IconClipboardText as ClipboardList,
+  IconClock as Clock,
+  IconMapPin as MapPin,
+  IconUser as User,
+} from '@tabler/icons-vue'
 
 const props = defineProps<{ open: boolean; ticketId: number | null }>()
 const emit = defineEmits<{
@@ -107,7 +113,7 @@ function openUpdate(mode: 'progress' | 'close') {
 
       <div class="grid gap-2 rounded-xl border border-border p-4 text-xs text-muted sm:grid-cols-2">
         <p class="flex items-center gap-1.5"><MapPin class="h-3.5 w-3.5" /> Lokasi: {{ ticket.location || '—' }}</p>
-        <p class="flex items-center gap-1.5"><User class="h-3.5 w-3.5" /> Teknisi: {{ ticket.assignee_name || 'Belum ditugaskan' }}</p>
+        <p v-if="ticket.assignee_name" class="flex items-center gap-1.5"><User class="h-3.5 w-3.5" /> Teknisi: {{ ticket.assignee_name }}</p>
         <p class="flex items-center gap-1.5"><Clock class="h-3.5 w-3.5" /> Mulai kerja: {{ formatTimeId(ticket.work_started_at) || '—' }}</p>
         <p class="flex items-center gap-1.5"><Clock class="h-3.5 w-3.5" /> Selesai kerja: {{ formatTimeId(ticket.work_completed_at) || '—' }}</p>
         <p v-if="ticket.visit_schedule" class="sm:col-span-2">Jadwal kunjungan: {{ ticket.visit_schedule.replace('T', ' ').slice(0, 16) }}</p>

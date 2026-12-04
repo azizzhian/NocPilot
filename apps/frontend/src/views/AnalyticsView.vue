@@ -6,7 +6,7 @@ import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { reportApi } from '@/services/api'
-import { TrendingUp, AlertTriangle } from 'lucide-vue-next'
+import { IconTrendingUp as TrendingUp, IconAlertTriangle as AlertTriangle } from '@tabler/icons-vue'
 
 const loading = ref(true)
 const revenue = ref({ categories: [] as string[], data: [] as number[] })

@@ -4,8 +4,18 @@ import { RouterLink } from 'vue-router'
 import { cn, formatNumber } from '@/lib/utils'
 import Card from '@/components/ui/Card.vue'
 import {
-  Router, Radio, Wifi, Users, Ticket, Zap, Trash2, WifiOff, Camera, ClipboardList,
-} from 'lucide-vue-next'
+  IconRouter as Router,
+  IconBroadcast as Radio,
+  IconWifi as Wifi,
+  IconUsers as Users,
+  IconTicket as Ticket,
+  IconBolt as Zap,
+  IconPlugOff as Trash2,
+  IconWifiOff as WifiOff,
+  IconVideo as Camera,
+  IconClipboardText as ClipboardList,
+  IconUrgent as Siren,
+} from '@tabler/icons-vue'
 
 const props = defineProps<{
   label: string
@@ -37,6 +47,7 @@ const iconMap: Record<string, typeof Router> = {
   dismantle: Trash2,
   cctv: Camera,
   noc: ClipboardList,
+  gamas: Siren,
 }
 
 const colorMap: Record<string, { bg: string; text: string; icon: string; ring: string }> = {

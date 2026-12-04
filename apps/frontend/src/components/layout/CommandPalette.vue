@@ -6,7 +6,7 @@ import { useAppStore } from '@/stores/app'
 import { navigation } from '@/data/navigation'
 import { customerApi, monitoringApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
-import { Search, ArrowRight, Command } from 'lucide-vue-next'
+import { IconSearch as Search, IconArrowRight as ArrowRight, IconCommand as Command } from '@tabler/icons-vue'
 
 interface SearchItem {
   label: string

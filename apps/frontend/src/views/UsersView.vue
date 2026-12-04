@@ -10,7 +10,7 @@ import SearchInput from '@/components/ui/SearchInput.vue'
 import Modal from '@/components/ui/Modal.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { userApi, roleApi, type ApiUser } from '@/services/api'
-import { Plus, Shield } from 'lucide-vue-next'
+import { IconPlus as Plus, IconShieldLock as Shield } from '@tabler/icons-vue'
 
 const search = ref('')
 const loading = ref(true)

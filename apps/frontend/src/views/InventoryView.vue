@@ -11,9 +11,17 @@ import type { TreeNode as TreeNodeType } from '@/components/inventory/TreeNode.v
 import { inventoryApi, type InventoryTreeNode } from '@/services/api'
 import { cn } from '@/lib/utils'
 import {
-  ListTree, Map, Table2,
-  Router, Building2, Cable, Network, Radio, Wifi, Users,
-} from 'lucide-vue-next'
+  IconListTree as ListTree,
+  IconMap as Map,
+  IconTable as Table2,
+  IconRouter as Router,
+  IconBuildingCommunity as Building2,
+  IconPlugConnected as Cable,
+  IconTopologyStar3 as Network,
+  IconBroadcast as Radio,
+  IconWifi as Wifi,
+  IconUsers as Users,
+} from '@tabler/icons-vue'
 
 type ViewMode = 'tree' | 'map' | 'table'
 

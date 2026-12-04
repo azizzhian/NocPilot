@@ -6,16 +6,16 @@ import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import { appUpdatesApi, type AppUpdateItem } from '@/services/api'
 import {
-  Search,
-  Moon,
-  Sun,
-  LogOut,
-  ChevronDown,
-  User,
-  Menu,
-  Bell,
-  CheckCheck,
-} from 'lucide-vue-next'
+  IconSearch as Search,
+  IconMoon as Moon,
+  IconSun as Sun,
+  IconLogout as LogOut,
+  IconChevronDown as ChevronDown,
+  IconUser as User,
+  IconMenu2 as Menu,
+  IconBell as Bell,
+  IconChecks as CheckCheck,
+} from '@tabler/icons-vue'
 import Button from '@/components/ui/Button.vue'
 
 defineProps<{

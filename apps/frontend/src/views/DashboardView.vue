@@ -13,7 +13,15 @@ import { dashboardApi, odcApi, type DashboardStats, type DashboardSpecialist } f
 import { useAuthStore } from '@/stores/auth'
 import { todayInput } from '@/lib/date-input'
 import { formatDuration } from '@/lib/utils'
-import { Activity, Trophy, Award, Cable, Timer, Siren, ListChecks, Ticket } from 'lucide-vue-next'
+import {
+  IconActivityHeartbeat as Activity,
+  IconTrophy as Trophy,
+  IconAward as Award,
+  IconPlugConnected as Cable,
+  IconClock as Timer,
+  IconUrgent as Siren,
+  IconTicket as Ticket,
+} from '@tabler/icons-vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -54,16 +62,12 @@ const shiftOptions = [
   { value: 3, label: 'Shift 3' },
 ] as const
 
-const complaintSla = computed(() => complaintPerformance.value?.summary.sla ?? null)
-
 function slaTone(percent: number | null | undefined) {
   if (percent == null) return { box: 'bg-muted/20', text: 'text-foreground' }
   if (percent >= 90) return { box: 'bg-success/5', text: 'text-success' }
   if (percent >= 70) return { box: 'bg-warning/5', text: 'text-warning' }
   return { box: 'bg-danger/5', text: 'text-danger' }
 }
-
-const complaintSlaTone = computed(() => slaTone(complaintSla.value?.percent))
 
 const perfCategories = [
   { key: 'Cepat', label: 'Cepat', hint: '1–30 menit', cls: 'bg-success/10 text-success' },
@@ -83,6 +87,7 @@ const kpiHref: Record<string, string> = {
   tickets: '/report/ticket',
   dismantles: '/report/dismantle',
   noc_updates: '/update-noc',
+  gamas: '/gamas',
 }
 
 const emptyCharts = (): DashboardStats['charts'] => ({
@@ -95,6 +100,7 @@ const emptyCharts = (): DashboardStats['charts'] => ({
       { name: 'Ticket', data: [], color: '#3498DB' },
       { name: 'Dismantle', data: [], color: '#E67E22' },
       { name: 'CCTV', data: [], color: '#9B59B6' },
+      { name: 'Gamas', data: [], color: '#F43F5E' },
     ],
   },
   stacked_by_odc: {
@@ -105,6 +111,7 @@ const emptyCharts = (): DashboardStats['charts'] => ({
       { name: 'Ticket', data: [], color: '#3498DB' },
       { name: 'Dismantle', data: [], color: '#E67E22' },
       { name: 'CCTV', data: [], color: '#9B59B6' },
+      { name: 'Gamas', data: [], color: '#F43F5E' },
     ],
   },
   clear_by_type: { categories: [], series: [{ name: 'Clear', data: [] }], colors: [] },
@@ -405,10 +412,10 @@ onMounted(async () => {
     </div>
 
     <!-- 1. KPI Cards -->
-    <div v-if="loading && showKpis" class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-      <Skeleton v-for="i in 6" :key="i" class="h-32" />
+    <div v-if="loading && showKpis" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+      <Skeleton v-for="i in 7" :key="i" class="h-32" />
     </div>
-    <div v-else-if="showKpis" class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+    <div v-else-if="showKpis" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
       <KpiCard
         v-for="(kpi, i) in kpis"
         :key="kpi.key"
@@ -443,7 +450,7 @@ onMounted(async () => {
       <ChartCard
         v-if="showClearByType && charts"
         title="Persentase Penyelesaian"
-        subtitle="Clear + On-Progress · Komplain · Aktivasi · Ticket · Dismantle · CCTV"
+        subtitle="Clear + On-Progress · Komplain · Aktivasi · Ticket · Dismantle · CCTV · Gamas"
         :categories="charts.clear_by_type.categories"
         :series="charts.clear_by_type.series"
         :colors="charts.clear_by_type.colors"
@@ -512,6 +519,7 @@ onMounted(async () => {
                 <th class="pb-1 pr-2 text-center text-[#EF4444]" colspan="2">Komplain</th>
                 <th class="pb-1 pr-2 text-center text-[#22C55E]" colspan="2">Aktivasi</th>
                 <th class="pb-1 pr-2 text-center text-[#3498DB]" colspan="2">Ticket</th>
+                <th class="pb-1 pr-2 text-center text-[#F43F5E]" colspan="2">Gamas</th>
                 <th class="pb-2 pr-2 text-right text-[#9B59B6]" rowspan="2">CCTV</th>
                 <th class="pb-2 pr-2 text-right text-[#E67E22]" rowspan="2">Dismantle</th>
                 <th class="pb-2 text-right" rowspan="2">Total (C+OP)</th>
@@ -520,6 +528,8 @@ onMounted(async () => {
                 <th class="pb-2 pr-2 text-right font-medium">OP</th>
                 <th class="pb-2 pr-2 text-right font-medium" title="Poin Clear: pembuat + penutup bila berbeda (total kasus tetap 1)">Clear</th>
                 <th class="pb-2 pr-2 text-right font-medium">OP</th>
+                <th class="pb-2 pr-2 text-right font-medium">Clear</th>
+                <th class="pb-2 pr-2 text-right font-medium" title="Poin Open tiket tetap dihitung untuk pembuat meski tiket sudah di-Clear">OP</th>
                 <th class="pb-2 pr-2 text-right font-medium">Clear</th>
                 <th class="pb-2 pr-2 text-right font-medium">OP</th>
                 <th class="pb-2 pr-2 text-right font-medium">Clear</th>
@@ -539,6 +549,8 @@ onMounted(async () => {
                 <td class="py-2.5 pr-2 text-right">{{ row.activations_clear }}</td>
                 <td class="py-2.5 pr-2 text-right text-warning">{{ row.tickets_open ?? 0 }}</td>
                 <td class="py-2.5 pr-2 text-right">{{ row.tickets_clear ?? 0 }}</td>
+                <td class="py-2.5 pr-2 text-right text-warning">{{ row.gamas_open ?? 0 }}</td>
+                <td class="py-2.5 pr-2 text-right">{{ row.gamas_clear ?? 0 }}</td>
                 <td class="py-2.5 pr-2 text-right">{{ row.cctv_clear ?? row.cctv ?? 0 }}</td>
                 <td class="py-2.5 pr-2 text-right">{{ row.dismantles_clear }}</td>
                 <td class="py-2.5 text-right font-semibold">{{ row.total }}</td>
@@ -569,56 +581,7 @@ onMounted(async () => {
             <Timer class="h-4 w-4 text-primary" />
             <h3 class="text-sm font-semibold text-foreground">Performa Komplain</h3>
           </div>
-          <p class="mt-1 text-xs text-muted">
-            Alur: On-Progress → Menunggu Konfirmasi → Clear (auto-clear 30 menit tanpa konfirmasi pelanggan).
-            Menunggu Konfirmasi baru dihitung Clear setelah 30 menit; durasi/SLA tetap dari Clear final.
-          </p>
-        </div>
-
-        <!-- Ringkasan atas -->
-        <div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-7">
-          <div class="rounded-xl border border-border bg-muted/20 p-3">
-            <p class="text-[11px] text-muted">Total komplain</p>
-            <p class="mt-0.5 text-2xl font-bold text-foreground">{{ complaintPerformance.summary.total }}</p>
-            <p class="text-[11px] text-muted">periode ini · {{ complaintPerformance.summary.repeat }} berulang</p>
-          </div>
-          <div class="rounded-xl border border-border bg-warning/5 p-3">
-            <p class="text-[11px] text-muted">Sedang ditangani</p>
-            <p class="mt-0.5 text-2xl font-bold text-warning">{{ complaintPerformance.summary.open_all }}</p>
-            <p class="text-[11px] text-muted">{{ complaintPerformance.summary.in_progress }} On-Progress · {{ complaintPerformance.summary.waiting }} menunggu konfirmasi (≥30 menit dihitung Clear)</p>
-          </div>
-          <div class="rounded-xl border border-border bg-info/5 p-3">
-            <p class="text-[11px] text-muted">Rata-rata durasi</p>
-            <p class="mt-0.5 text-2xl font-bold text-info">{{ fmtDuration(complaintPerformance.summary.avg_minutes) }}</p>
-            <p class="text-[11px] text-muted">{{ complaintPerformance.summary.clear_final ?? 0 }} komplain Clear final (durasi/SLA)</p>
-          </div>
-          <div class="rounded-xl border border-border bg-muted/20 p-3">
-            <p class="text-[11px] text-muted">Auto-clear</p>
-            <p class="mt-0.5 text-2xl font-bold text-foreground">{{ complaintPerformance.summary.auto_cleared }}</p>
-            <p class="text-[11px] text-muted">clear otomatis (30 menit)</p>
-          </div>
-          <div class="rounded-xl border border-border bg-success/5 p-3">
-            <p class="text-[11px] text-muted">Clear periode</p>
-            <p class="mt-0.5 text-2xl font-bold text-success">{{ complaintPerformance.summary.clear }}</p>
-            <p class="text-[11px] text-muted">termasuk menunggu ≥30 menit & tiket · open: {{ complaintPerformance.summary.open }}</p>
-          </div>
-          <div class="rounded-xl border border-border bg-primary/5 p-3">
-            <p class="text-[11px] text-muted">Dieskalasi ke Tiket</p>
-            <p class="mt-0.5 text-2xl font-bold text-primary">{{ complaintPerformance.summary.escalated ?? 0 }}</p>
-            <p class="text-[11px] text-muted">terhubung tiket · dihitung Clear di performa</p>
-          </div>
-          <div class="rounded-xl border border-border p-3" :class="complaintSlaTone.box">
-            <div class="flex items-center gap-1.5">
-              <ListChecks class="h-3.5 w-3.5" :class="complaintSlaTone.text" />
-              <p class="text-[11px] text-muted">Persen Komplain (SLA ≤ 60 menit)</p>
-            </div>
-            <p class="mt-0.5 text-2xl font-bold" :class="complaintSlaTone.text">
-              {{ complaintSla?.percent == null ? '—' : `${complaintSla.percent}%` }}
-            </p>
-            <p class="text-[11px] text-muted">
-              {{ complaintSla ? `${complaintSla.within_60}/${complaintSla.clear}` : 'Belum ada data durasi valid' }}
-            </p>
-          </div>
+        
         </div>
 
         <!-- Distribusi kategori -->
@@ -984,6 +947,7 @@ onMounted(async () => {
               <th class="pb-1 pr-2 text-center" colspan="2">Komplain</th>
               <th class="pb-1 pr-2 text-center" colspan="2">Aktivasi</th>
               <th class="pb-1 pr-2 text-center" colspan="2">Ticket</th>
+              <th class="pb-1 pr-2 text-center" colspan="2">Gamas</th>
               <th class="pb-2 pr-2 text-right" rowspan="2">CCTV</th>
               <th class="pb-2 pr-2 text-right" rowspan="2">Dismantle</th>
               <th class="pb-2 pr-2 text-right" rowspan="2">Total (C+OP)</th>
@@ -993,6 +957,8 @@ onMounted(async () => {
               <th class="pb-2 pr-2 text-right font-medium">OP</th>
               <th class="pb-2 pr-2 text-right font-medium">Clear</th>
               <th class="pb-2 pr-2 text-right font-medium">OP</th>
+              <th class="pb-2 pr-2 text-right font-medium">Clear</th>
+              <th class="pb-2 pr-2 text-right font-medium" title="Poin Open tiket tetap dihitung untuk pembuat meski tiket sudah di-Clear">OP</th>
               <th class="pb-2 pr-2 text-right font-medium">Clear</th>
               <th class="pb-2 pr-2 text-right font-medium">OP</th>
               <th class="pb-2 pr-2 text-right font-medium">Clear</th>
@@ -1011,6 +977,8 @@ onMounted(async () => {
               <td class="py-2.5 pr-2 text-right">{{ row.activations_clear }}</td>
               <td class="py-2.5 pr-2 text-right text-warning">{{ row.tickets_open ?? 0 }}</td>
               <td class="py-2.5 pr-2 text-right">{{ row.tickets_clear ?? 0 }}</td>
+              <td class="py-2.5 pr-2 text-right text-warning">{{ row.gamas_open ?? 0 }}</td>
+              <td class="py-2.5 pr-2 text-right">{{ row.gamas_clear ?? 0 }}</td>
               <td class="py-2.5 pr-2 text-right">{{ row.cctv_clear ?? row.cctv ?? 0 }}</td>
               <td class="py-2.5 pr-2 text-right">{{ row.dismantles_clear }}</td>
               <td class="py-2.5 pr-2 text-right font-semibold">{{ row.total }}</td>

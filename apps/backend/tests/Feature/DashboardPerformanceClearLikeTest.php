@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\DailyActivation;
 use App\Models\DailyComplaint;
+use App\Models\DailyGamas;
 use App\Models\ReportTicket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -299,5 +301,104 @@ class DashboardPerformanceClearLikeTest extends TestCase
         $this->assertSame(1, (int) $widgetRows->firstWhere('user_id', $closer->id)['clear']);
         $this->assertSame(1, (int) $widgetRows->firstWhere('user_id', $creator->id)['clear_final']);
         $this->assertSame(0, (int) $widgetRows->firstWhere('user_id', $closer->id)['clear_final']);
+    }
+
+    public function test_open_ticket_keeps_point_for_creator_after_ticket_is_cleared(): void
+    {
+        $opener = User::factory()->create(['name' => 'NOC Opener']);
+        $closer = User::factory()->create(['name' => 'NOC Closer']);
+        Sanctum::actingAs($opener);
+
+        ReportTicket::create([
+            'customer_name' => 'Pelanggan Tiket',
+            'problem' => 'LOS',
+            'action' => 'Splicing ulang',
+            'status' => 'Closed',
+            'opened_at' => today()->toDateString(),
+            'closed_at' => today()->toDateString(),
+            'cleared_by' => $closer->id,
+            'cleared_at' => now(),
+            'created_by' => $opener->id,
+        ]);
+
+        $response = $this->getJson($this->dashboardUrl())->assertOk();
+        $nocRows = collect($response->json('noc_performance'));
+
+        $openerRow = $nocRows->firstWhere('user_id', $opener->id);
+        $closerRow = $nocRows->firstWhere('user_id', $closer->id);
+        $this->assertNotNull($openerRow);
+        $this->assertNotNull($closerRow);
+        $this->assertSame(1, (int) $openerRow['tickets_open']);
+        $this->assertSame(0, (int) $openerRow['tickets_clear']);
+        $this->assertSame(0, (int) $closerRow['tickets_open']);
+        $this->assertSame(1, (int) $closerRow['tickets_clear']);
+
+        $ticketKpi = collect($response->json('kpis'))->firstWhere('key', 'tickets');
+        $this->assertNotNull($ticketKpi);
+        $this->assertSame(0, (int) $ticketKpi['open']);
+        $this->assertSame(1, (int) $ticketKpi['clear']);
+        $this->assertSame(1, (int) ($ticketKpi['top']['count'] ?? 0));
+    }
+
+    public function test_gamas_appears_in_dashboard_kpi_and_noc_performance(): void
+    {
+        $noc = User::factory()->create(['name' => 'NOC Gamas']);
+        Sanctum::actingAs($noc);
+
+        DailyGamas::create([
+            'report_date' => today()->toDateString(),
+            'gamas_kind' => 'odp',
+            'location_label' => 'ODP-TEST-01',
+            'problem' => 'Putus kabel',
+            'action' => 'Splicing',
+            'status' => 'Clear',
+            'created_by' => $noc->id,
+            'cleared_by' => $noc->id,
+            'cleared_at' => now(),
+        ]);
+
+        $response = $this->getJson($this->dashboardUrl())->assertOk();
+        $response->assertJsonPath('summary.gamas', 1)
+            ->assertJsonPath('summary.gamas_clear', 1)
+            ->assertJsonPath('summary.gamas_open_all', 0);
+
+        $gamasKpi = collect($response->json('kpis'))->firstWhere('key', 'gamas');
+        $this->assertNotNull($gamasKpi);
+        $this->assertSame('Gamas', $gamasKpi['label']);
+        $this->assertSame(1, (int) $gamasKpi['clear']);
+        $this->assertSame($noc->id, (int) ($gamasKpi['top']['user_id'] ?? 0));
+
+        $nocRow = collect($response->json('noc_performance'))->firstWhere('user_id', $noc->id);
+        $this->assertSame(1, (int) ($nocRow['gamas_clear'] ?? 0));
+    }
+
+    public function test_activations_can_be_filtered_by_noc_user_id(): void
+    {
+        $nocA = User::factory()->create(['name' => 'NOC A']);
+        $nocB = User::factory()->create(['name' => 'NOC B']);
+        Sanctum::actingAs($nocA);
+
+        DailyActivation::create([
+            'report_date' => today()->toDateString(),
+            'customer_name' => 'Pelanggan A',
+            'olt_name' => 'OLT-1',
+            'status' => 'On-Progress',
+            'created_by' => $nocA->id,
+        ]);
+        DailyActivation::create([
+            'report_date' => today()->toDateString(),
+            'customer_name' => 'Pelanggan B',
+            'olt_name' => 'OLT-1',
+            'status' => 'On-Progress',
+            'created_by' => $nocB->id,
+        ]);
+
+        $today = today()->toDateString();
+        $response = $this->getJson("/api/v1/daily-entry/list/activations?from={$today}&to={$today}&user_id={$nocA->id}")
+            ->assertOk();
+
+        $items = $response->json('data');
+        $this->assertCount(1, $items);
+        $this->assertSame('Pelanggan A', $items[0]['customer_name']);
     }
 }

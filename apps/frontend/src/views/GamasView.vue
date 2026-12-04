@@ -25,18 +25,18 @@ import { formatDuration, formatDurationLong } from '@/lib/utils'
 import { serverNow } from '@/lib/api'
 import { useDailyEntryPoll, type DailyEntryRealtimeEvent } from '@/composables/useDailyEntryPoll'
 import {
-  Activity,
-  CheckCircle2,
-  Clock3,
-  Download,
-  FileText,
-  MessageSquarePlus,
-  Pencil,
-  Plus,
-  Siren,
-  Timer,
-  Trash2,
-} from 'lucide-vue-next'
+  IconActivity as Activity,
+  IconCircleCheck as CheckCircle2,
+  IconClock as Clock3,
+  IconDownload as Download,
+  IconFileText as FileText,
+  IconMessagePlus as MessageSquarePlus,
+  IconPencil as Pencil,
+  IconPlus as Plus,
+  IconUrgent as Siren,
+  IconStopwatch as Timer,
+  IconTrash as Trash2,
+} from '@tabler/icons-vue'
 
 const route = useRoute()
 const search = ref('')

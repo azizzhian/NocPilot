@@ -9,19 +9,19 @@ import SearchInput from '@/components/ui/SearchInput.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { activityApi, type ActivityLogItem } from '@/services/api'
 import {
-  Download,
-  LogIn,
-  Settings,
-  User,
-  Router,
-  HardDriveDownload,
-  Ticket,
-  AlertTriangle,
-  Zap,
-  Trash2,
-  Radio,
-  Shield,
-} from 'lucide-vue-next'
+  IconDownload as Download,
+  IconLogin as LogIn,
+  IconSettings as Settings,
+  IconUser as User,
+  IconRouter as Router,
+  IconDeviceFloppy as HardDriveDownload,
+  IconTicket as Ticket,
+  IconAlertTriangle as AlertTriangle,
+  IconBolt as Zap,
+  IconTrash as Trash2,
+  IconBroadcast as Radio,
+  IconShieldLock as Shield,
+} from '@tabler/icons-vue'
 
 const route = useRoute()
 const search = ref('')

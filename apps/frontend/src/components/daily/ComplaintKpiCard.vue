@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { CheckCircle2, Clock, Gauge, MessageSquare, Timer } from 'lucide-vue-next'
+import {
+  IconCircleCheck as CheckCircle2,
+  IconClock as Clock,
+  IconGauge as Gauge,
+  IconMessage as MessageSquare,
+  IconStopwatch as Timer,
+} from '@tabler/icons-vue'
 
 defineProps<{
   today: number

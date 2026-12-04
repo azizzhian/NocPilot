@@ -994,21 +994,20 @@ class DailyEntryController extends Controller
         return response()->json(['data' => $items]);
     }
 
-    public function listActivations(Request $request): JsonResponse
+    /** Query builder bersama untuk daftar & export Aktivasi (mendukung filter ODC & NOC). */
+    protected function activationFilteredQuery(Request $request, string $from, string $to, ?string $odc, bool $unmapped)
     {
-        $from = $request->string('from', now()->toDateString())->toString();
-        $to = $request->string('to', $from)->toString();
         $search = trim($request->string('search')->toString());
-        $odc = trim($request->string('odc_name')->toString()) ?: null;
-        $unmapped = $this->isUnmappedOdcFilter($odc);
+        $userId = $request->integer('user_id', 0) ?: null;
 
         $oltNames = (! $unmapped && $odc) ? $this->oltNamesForOdc($odc) : [];
         $odpNames = (! $unmapped && $odc) ? $this->odpNamesForOdc($odc) : [];
 
-        $query = DailyActivation::query()
+        return DailyActivation::query()
             ->with(['creator:id,name', 'clearer:id,name'])
             ->where(fn ($q) => $this->applyListDateFilter($q, $request, $from, $to))
             ->when($search !== '', fn ($q) => $q->where('customer_name', 'like', "%{$search}%"))
+            ->when($userId, fn ($q) => $q->where('created_by', $userId))
             ->when(! $unmapped && $odc, function ($q) use ($odc, $oltNames, $odpNames) {
                 $q->where(function ($q2) use ($odc, $oltNames, $odpNames) {
                     if ($oltNames !== []) {
@@ -1020,7 +1019,17 @@ class DailyEntryController extends Controller
                     $q2->orWhereRaw('LOWER(TRIM(olt_name)) = ?', [mb_strtolower($odc)])
                         ->orWhereRaw('LOWER(TRIM(odp_name)) = ?', [mb_strtolower($odc)]);
                 });
-            })
+            });
+    }
+
+    public function listActivations(Request $request): JsonResponse
+    {
+        $from = $request->string('from', now()->toDateString())->toString();
+        $to = $request->string('to', $from)->toString();
+        $odc = trim($request->string('odc_name')->toString()) ?: null;
+        $unmapped = $this->isUnmappedOdcFilter($odc);
+
+        $query = $this->activationFilteredQuery($request, $from, $to, $odc, $unmapped)
             ->orderByDesc('report_date')
             ->orderByDesc('id');
 
@@ -1045,33 +1054,13 @@ class DailyEntryController extends Controller
     {
         $from = $request->string('from', now()->toDateString())->toString();
         $to = $request->string('to', $from)->toString();
-        $search = trim($request->string('search')->toString());
         $odc = trim($request->string('odc_name')->toString()) ?: null;
         $unmapped = $this->isUnmappedOdcFilter($odc);
 
-        $oltNames = (! $unmapped && $odc) ? $this->oltNamesForOdc($odc) : [];
-        $odpNames = (! $unmapped && $odc) ? $this->odpNamesForOdc($odc) : [];
-
-        $query = DailyActivation::query()
-            ->with(['creator:id,name', 'clearer:id,name'])
-            ->where(fn ($q) => $this->applyListDateFilter($q, $request, $from, $to))
-            ->when($search !== '', fn ($q) => $q->where('customer_name', 'like', "%{$search}%"))
-            ->when(! $unmapped && $odc, function ($q) use ($odc, $oltNames, $odpNames) {
-                $q->where(function ($q2) use ($odc, $oltNames, $odpNames) {
-                    if ($oltNames !== []) {
-                        $q2->orWhereIn('olt_name', $oltNames);
-                    }
-                    if ($odpNames !== []) {
-                        $q2->orWhereIn('odp_name', $odpNames);
-                    }
-                    $q2->orWhereRaw('LOWER(TRIM(olt_name)) = ?', [mb_strtolower($odc)])
-                        ->orWhereRaw('LOWER(TRIM(odp_name)) = ?', [mb_strtolower($odc)]);
-                });
-            })
+        $items = $this->activationFilteredQuery($request, $from, $to, $odc, $unmapped)
             ->orderBy('report_date')
-            ->orderBy('id');
-
-        $items = $query->get();
+            ->orderBy('id')
+            ->get();
 
         // Filter Tanpa ODC di PHP — sama dengan listActivations & dashboard
         if ($unmapped) {

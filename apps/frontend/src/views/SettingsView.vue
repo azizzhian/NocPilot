@@ -8,7 +8,7 @@ import Skeleton from '@/components/ui/Skeleton.vue'
 import { settingsApi } from '@/services/api'
 import { allNavItems, defaultFavoritePaths, navigation } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
-import { ChevronDown, ChevronUp } from 'lucide-vue-next'
+import { IconChevronDown as ChevronDown, IconChevronUp as ChevronUp } from '@tabler/icons-vue'
 
 const appStore = useAppStore()
 const loading = ref(true)

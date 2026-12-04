@@ -5,7 +5,7 @@ import ChartCard from '@/components/dashboard/ChartCard.vue'
 import Button from '@/components/ui/Button.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { reportApi, downloadCsv } from '@/services/api'
-import { FileText, Download, Printer } from 'lucide-vue-next'
+import { IconFileText as FileText, IconDownload as Download, IconPrinter as Printer } from '@tabler/icons-vue'
 
 const loading = ref(true)
 const exporting = ref(false)

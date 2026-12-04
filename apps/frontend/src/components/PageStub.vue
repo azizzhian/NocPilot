@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue'
 import Card from '@/components/ui/Card.vue'
-import { Construction } from 'lucide-vue-next'
+import { IconBarrierBlock as Construction } from '@tabler/icons-vue'
 
 defineProps<{
   title: string

@@ -10,7 +10,7 @@ import Select from '@/components/ui/Select.vue'
 import Modal from '@/components/ui/Modal.vue'
 import Textarea from '@/components/ui/Textarea.vue'
 import { activationApi, customerApi, technicianApi, type ActivationItem, type Customer } from '@/services/api'
-import { Plus, Zap } from 'lucide-vue-next'
+import { IconPlus as Plus, IconBolt as Zap } from '@tabler/icons-vue'
 
 const search = ref('')
 const statusFilter = ref('all')

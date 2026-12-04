@@ -1,38 +1,38 @@
+import type { Component } from 'vue'
 import {
-  LayoutDashboard,
-  Activity,
-  Zap,
-  Trash2,
-  Users,
-  Package,
-  History,
-  Router,
-  Radio,
-  Wifi,
-  Building2,
-  Cable,
-  Network,
-  MapPin,
-  Database,
-  FileText,
-  Settings,
-  Shield,
-  ScrollText,
-  ListTodo,
-  UserCog,
-  AlertTriangle,
-  Siren,
-  Ticket,
-  ClipboardList,
-  type LucideIcon,
-} from 'lucide-vue-next'
+  IconLayoutDashboard as LayoutDashboard,
+  IconActivityHeartbeat as Activity,
+  IconBolt as Zap,
+  IconPlugOff as Trash2,
+  IconUsers as Users,
+  IconPackage as Package,
+  IconHistory as History,
+  IconRouter as Router,
+  IconBroadcast as Radio,
+  IconWifi as Wifi,
+  IconBuildingCommunity as Building2,
+  IconPlugConnected as Cable,
+  IconTopologyStar3 as Network,
+  IconMapPin as MapPin,
+  IconDatabase as Database,
+  IconFileText as FileText,
+  IconSettings as Settings,
+  IconShieldLock as Shield,
+  IconFileSearch as ScrollText,
+  IconListDetails as ListTodo,
+  IconUserCog as UserCog,
+  IconAlertTriangle as AlertTriangle,
+  IconUrgent as Siren,
+  IconTicket as Ticket,
+  IconClipboardText as ClipboardList,
+} from '@tabler/icons-vue'
 
 export type UserRole = 'administrator' | 'manager' | 'noc' | 'engineer' | 'teknisi' | 'finance'
 
 export interface NavItem {
   label: string
   to: string
-  icon: LucideIcon
+  icon: Component
   badge?: number
   favorite?: boolean
   /** Urutan di section Favorit (angka lebih kecil = lebih atas) */

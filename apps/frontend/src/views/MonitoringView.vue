@@ -16,7 +16,13 @@ import {
   type InterfaceTrafficLive,
 } from '@/services/api'
 import { cn } from '@/lib/utils'
-import { Router, RefreshCw, Network, Settings2, FileText } from 'lucide-vue-next'
+import {
+  IconRouter as Router,
+  IconRefresh as RefreshCw,
+  IconTopologyStar3 as Network,
+  IconAdjustmentsHorizontal as Settings2,
+  IconFileText as FileText,
+} from '@tabler/icons-vue'
 
 const search = ref('')
 const selectedPop = ref('all')

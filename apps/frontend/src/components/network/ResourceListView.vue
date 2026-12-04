@@ -10,7 +10,7 @@ import Textarea from '@/components/ui/Textarea.vue'
 import SearchInput from '@/components/ui/SearchInput.vue'
 import Modal from '@/components/ui/Modal.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
-import { Plus, Pencil, Trash2, PlugZap } from 'lucide-vue-next'
+import { IconPlus as Plus, IconPencil as Pencil, IconTrash as Trash2, IconPlugConnected as PlugZap } from '@tabler/icons-vue'
 
 export interface ColumnDef {
   key: string

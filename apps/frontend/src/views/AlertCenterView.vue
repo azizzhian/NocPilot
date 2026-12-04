@@ -5,7 +5,7 @@ import Card from '@/components/ui/Card.vue'
 import Badge from '@/components/ui/Badge.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { alertApi } from '@/services/api'
-import { Bell, AlertTriangle } from 'lucide-vue-next'
+import { IconBell as Bell, IconAlertTriangle as AlertTriangle } from '@tabler/icons-vue'
 
 type AlertIssue = {
   id: string
